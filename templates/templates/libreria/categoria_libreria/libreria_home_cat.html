@@ -34,6 +34,25 @@ EL XMLS:SEC = "HTTP://WWW.SPRING-SECURITY ES EL MAS IMORTANTE PARA OCULTAR UI"--
       border-color: #ff4f4f !important;
       box-shadow: 0 0 4px rgba(255,0,0,0.4) !important;
   }
+
+  /* Contador de archivos por categoria / subcategoria */
+  .tree-count {
+      display: inline-block;
+      margin-left: 8px;
+      min-width: 22px;
+      padding: 1px 8px;
+      border-radius: 10px;
+      background: #da272c;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 18px;
+      text-align: center;
+      vertical-align: middle;
+  }
+  .tree-count.vacio {
+      background: #777;
+  }
 </style>
 
 <body>
@@ -623,6 +642,77 @@ fixedColumns: true
 
      container.style.display = node.classList.contains("open") ? "block" : "none";
    }
+</script>
+
+<script>
+/* ============================
+   CONTADOR DE ARCHIVOS POR CATEGORIA / SUBCATEGORIA
+   - Cuenta sobre ALL_FILES: los mismos datos que se listan al abrir la carpeta.
+   - La categoria de cada carpeta se lee de su onclick:
+       toggleFiles(this, 'xxx') / toggleNodeWithFiles(this, 'xxx')
+   - Una carpeta padre muestra el total de su rama completa. Si una misma
+     categoria aparece en varias carpetas de la rama, se cuenta una sola vez.
+   ============================ */
+(function () {
+  const CAT_REGEX = /toggle(?:Files|NodeWithFiles)\(\s*this\s*,\s*['"]([^'"]+)['"]\s*\)/;
+
+  function contarPorCategoria() {
+    const conteo = {};
+    (ALL_FILES || []).forEach(function (file) {
+      const cat = file && file.categoria_libreria;
+      if (cat) {
+        conteo[cat] = (conteo[cat] || 0) + 1;
+      }
+    });
+    return conteo;
+  }
+
+  function categoriaDeHeader(header) {
+    const m = (header.getAttribute("onclick") || "").match(CAT_REGEX);
+    return m ? m[1] : null;
+  }
+
+  function pintarContadores() {
+    const conteo = contarPorCategoria();
+
+    document.querySelectorAll(".explorer .tree-node").forEach(function (node) {
+      const header = Array.from(node.children).find(function (el) {
+        return el.classList && el.classList.contains("tree-header");
+      });
+      if (!header) return;
+
+      // Categorias distintas de esta carpeta y de todas sus subcarpetas
+      const categorias = new Set();
+      node.querySelectorAll(".tree-header").forEach(function (h) {
+        const cat = categoriaDeHeader(h);
+        if (cat) categorias.add(cat);
+      });
+
+      let total = 0;
+      categorias.forEach(function (cat) {
+        total += conteo[cat] || 0;
+      });
+
+      let badge = Array.from(header.children).find(function (el) {
+        return el.classList.contains("tree-count");
+      });
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "tree-count";
+        header.appendChild(badge);
+      }
+      badge.textContent = total;
+      badge.title = total + (total === 1 ? " archivo" : " archivos");
+      badge.classList.toggle("vacio", total === 0);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", pintarContadores);
+  } else {
+    pintarContadores();
+  }
+})();
 </script>
 
 
