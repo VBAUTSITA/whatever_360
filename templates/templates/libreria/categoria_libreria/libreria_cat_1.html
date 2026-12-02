@@ -43,6 +43,7 @@ CATEGORÍAS DE LA BIBLIOTECA
 
 <script th:inline="javascript">
 const ALL_FILES = /*[[${archivos}]]*/ [];
+const SUBCATEGORIAS = /*[[${subcategorias}]]*/ [];
 </script>
 <script th:inline="javascript">
 const BASE_PATH = /*[[@{/}]]*/ "";
@@ -53,6 +54,12 @@ const BASE_PATH = /*[[@{/}]]*/ "";
 function buildTree(){
 
 const root={};
+
+/* Subcategorias creadas por usuarios: carpeta vacia donde soltar archivos */
+(SUBCATEGORIAS || []).forEach(s=>{
+if(s && s.codigo && !root[s.codigo])
+root[s.codigo]={_files:[],_children:{}};
+});
 
 ALL_FILES.forEach(file=>{
 

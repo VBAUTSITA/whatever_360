@@ -91,6 +91,11 @@ EL XMLS:SEC = "HTTP://WWW.SPRING-SECURITY ES EL MAS IMORTANTE PARA OCULTAR UI"--
     </section>
 	 <section style="text-align:center; margin-top: 45px;">
 		</section>
+
+	<!-- Alta de subcategorias (no se pueden borrar) -->
+	<div class="formulario_capas">
+		<div th:replace="libreria/fragments/subcategorias :: formulario"></div>
+	</div>
 <!-- ###################################################### -->
 
 <!-- ###################################################### -->
@@ -204,6 +209,9 @@ EL XMLS:SEC = "HTTP://WWW.SPRING-SECURITY ES EL MAS IMORTANTE PARA OCULTAR UI"--
           ></div>
         </div>
 
+        <!-- Subcategorias creadas por usuarios -->
+        <th:block th:replace="libreria/fragments/subcategorias :: nodosArbol('planificacion')"></th:block>
+
       </div>
     </div>
 
@@ -259,6 +267,9 @@ EL XMLS:SEC = "HTTP://WWW.SPRING-SECURITY ES EL MAS IMORTANTE PARA OCULTAR UI"--
               sec:authorize="!hasRole('CONSULTOR')"
           ></div>
         </div>
+
+        <!-- Subcategorias creadas por usuarios -->
+        <th:block th:replace="libreria/fragments/subcategorias :: nodosArbol('optimizacion')"></th:block>
 
       </div>
     </div>
@@ -399,6 +410,9 @@ EL XMLS:SEC = "HTTP://WWW.SPRING-SECURITY ES EL MAS IMORTANTE PARA OCULTAR UI"--
           <div class="tree-files"></div>
         </div>
 
+        <!-- Subcategorias creadas por usuarios -->
+        <th:block th:replace="libreria/fragments/subcategorias :: nodosArbol('regulatorio')"></th:block>
+
       </div>
     
 
@@ -455,6 +469,9 @@ sec:authorize="!hasRole('CONSULTOR')">
       </div>
       <div class="tree-files"></div>
     </div>
+
+    <!-- Subcategorias creadas por usuarios -->
+    <th:block th:replace="libreria/fragments/subcategorias :: nodosArbol('sol_privada')"></th:block>
     
   </div>
 </div>
@@ -648,7 +665,8 @@ fixedColumns: true
 /* ============================
    CONTADOR DE ARCHIVOS POR CATEGORIA / SUBCATEGORIA
    - Cuenta sobre ALL_FILES: los mismos datos que se listan al abrir la carpeta.
-   - La categoria de cada carpeta se lee de su onclick:
+   - La categoria de cada carpeta se lee de data-categoria (subcategorias
+     creadas por usuarios) o de su onclick:
        toggleFiles(this, 'xxx') / toggleNodeWithFiles(this, 'xxx')
    - Una carpeta padre muestra el total de su rama completa. Si una misma
      categoria aparece en varias carpetas de la rama, se cuenta una sola vez.
@@ -668,6 +686,9 @@ fixedColumns: true
   }
 
   function categoriaDeHeader(header) {
+    if (header.dataset && header.dataset.categoria) {
+      return header.dataset.categoria; // subcategorias creadas por usuarios
+    }
     const m = (header.getAttribute("onclick") || "").match(CAT_REGEX);
     return m ? m[1] : null;
   }

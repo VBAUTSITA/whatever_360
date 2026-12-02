@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!--
+  Fragmentos compartidos de SUBCATEGORIAS creadas por usuarios.
+  Los usan todos los HTML de la libreria que permiten subir archivos.
+
+  Variables que pone el controlador (SubcategoriaLibreriaService.cargarEnModelo):
+    subcategorias   -> List<SubcategoriaLibreria>
+    categoriasPadre -> Map<String,String>  (clave -> texto visible)
+
+  Las subcategorias solo se pueden crear: no hay opcion de borrarlas.
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- =========================================================
+     1) <option> para cualquier <select> de categoria.
+     Uso:  <th:block th:replace="libreria/fragments/subcategorias :: opciones"></th:block>
+     ========================================================= -->
+<th:block th:fragment="opciones">
+  <option th:each="s : ${subcategorias}"
+          th:value="${s.codigo}"
+          th:text="${(categoriasPadre[s.categoriaPadre] ?: s.categoriaPadre) + ' - ' + s.nombre}">
+    SUBCATEGORIA NUEVA
+  </option>
+</th:block>
+
+
+<!-- =========================================================
+     2) Formulario "Nueva subcategoria" + mensajes de resultado.
+     Uso:  <div th:replace="libreria/fragments/subcategorias :: formulario"></div>
+     ========================================================= -->
+<div th:fragment="formulario" class="subcat-box">
+  <style>
+    .subcat-box {
+        margin: 14px 0;
+        padding: 12px 14px;
+        border: 1px dashed #da272c;
+        border-radius: 8px;
+    }
+    .subcat-box form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+    .subcat-box .subcat-titulo {
+        font-weight: 700;
+        margin-right: 6px;
+    }
+    .subcat-box .subcat-nota {
+        font-size: 12px;
+        opacity: 0.75;
+        width: 100%;
+    }
+    .subcat-box .subcat-msg {
+        margin-bottom: 8px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-weight: 600;
+        color: #fff;
+    }
+    .subcat-box .subcat-msg.ok    { background: #2e7d32; }
+    .subcat-box .subcat-msg.error { background: #b71c1c; }
+  </style>
+
+  <div th:if="${subcatOk}" class="subcat-msg ok" th:text="${subcatOk}"></div>
+  <div th:if="${subcatError}" class="subcat-msg error" th:text="${subcatError}"></div>
+
+  <form method="post" action="#" th:action="@{/archivador/subcategorias/crear}">
+    <span class="subcat-titulo">📁 Nueva subcategoría</span>
+
+    <select name="categoria_padre" required="required">
+      <option value="">Categoría principal</option>
+      <option th:each="p : ${categoriasPadre}" th:value="${p.key}" th:text="${p.value}">PLANIFICACION</option>
+    </select>
+
+    <input type="text"
+           name="nombre_subcategoria"
+           required="required"
+           minlength="2"
+           maxlength="80"
+           placeholder="Nombre (ej. Localidades y Tramos Viales)"
+           style="min-width:280px;"/>
+
+    <input type="hidden" name="volver" th:value="${#request.servletPath}"/>
+
+    <button type="submit">Crear</button>
+
+    <span class="subcat-nota">
+      La subcategoría aparece en todos los formularios de subida y en el árbol de categorías.
+      Una vez creada no se puede borrar.
+    </span>
+  </form>
+</div>
+
+
+<!-- =========================================================
+     3) Carpetas del arbol (libreria_home_cat.html) para una categoria principal.
+     Uso:  <th:block th:replace="libreria/fragments/subcategorias :: nodosArbol('planificacion')"></th:block>
+     ========================================================= -->
+<th:block th:fragment="nodosArbol(padre)">
+  <div class="tree-node level-2 subcat-nueva"
+       th:each="s : ${subcategorias}"
+       th:if="${s.categoriaPadre == padre}">
+    <div class="tree-header"
+         th:attr="data-categoria=${s.codigo}"
+         onclick="toggleFiles(this, this.dataset.categoria)">
+      <img class="arrow"
+           src="../static/images/chevron_right.png"
+           th:src="@{/images/chevron_right.png}" />
+      📁 <span th:text="${s.nombre}">Subcategoria</span>
+    </div>
+    <div class="tree-files"></div>
+  </div>
+</th:block>
+
+</body>
+</html>

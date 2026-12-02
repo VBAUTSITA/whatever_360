@@ -37,6 +37,8 @@
 						        <option value="optimizacion">Optimización</option>
 						        <option value="reportes">Reportes</option>
 						        <option value="datasheet">Datasheet RF</option>
+						        <!-- Subcategorias creadas por usuarios -->
+						        <th:block th:replace="libreria/fragments/subcategorias :: opciones"></th:block>
 						        <option value="otros">Otros</option>			    
 				</select>				
 				<input style="display:none;" type="text" id="fecha_carga" name="fecha_carga" th:value="${#dates.format(#dates.createNow() , 'dd/MM/yyyy HH:mm:ss')}">

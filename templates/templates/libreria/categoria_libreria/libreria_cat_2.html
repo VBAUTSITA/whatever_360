@@ -121,6 +121,7 @@ Descargar
 
 <script th:inline="javascript">
 const ALL_FILES = /*[[${archivos}]]*/ [];
+const SUBCATEGORIAS = /*[[${subcategorias}]]*/ [];
 </script>
 
 <script>
@@ -133,6 +134,11 @@ ALL_FILES.forEach(f=>{
 if(f.categoria_libreria){
 categories.add(f.categoria_libreria.split("/")[0]);
 }
+});
+
+/* Subcategorias creadas por usuarios (aunque aun no tengan archivos) */
+(SUBCATEGORIAS || []).forEach(s=>{
+if(s && s.codigo) categories.add(s.codigo);
 });
 
 return [...categories];

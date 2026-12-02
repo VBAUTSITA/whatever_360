@@ -61,12 +61,15 @@
 						        <option value="sol_privada-6">PROYECTOS CORP.-Chinalco</option>
 						        <option value="sol_privada-7">PROYECTOS CORP.-Chancay</option>
 						        
+						        <!-- Subcategorias creadas por usuarios -->
+						        <th:block th:replace="libreria/fragments/subcategorias :: opciones"></th:block>
 						        <option value="otros">Otros</option>			    
 				</select>				
 				<input style="display:none;" type="text" id="fecha_carga" name="fecha_carga" th:value="${#dates.format(#dates.createNow() , 'dd/MM/yyyy HH:mm:ss')}">
 				<button type="submit">Subir</button>
 				
 			</form>
+			<div th:replace="libreria/fragments/subcategorias :: formulario"></div>
 		<table id="lista_capas_files" style="width:100%">
 			<thead>
 				<tr>

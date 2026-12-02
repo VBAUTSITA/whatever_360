@@ -4,9 +4,11 @@ import com.tracker.web.libreria.controller.Archivado;
 import com.tracker.web.libreria.controller.ArchivadoRepository;
 import org.apache.tomcat.util.http.fileupload.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import javax.servlet.http.HttpServletResponse;
 import javax.transaction.Transactional;
@@ -38,6 +40,11 @@ public class LibreriaMassiveController {
             @RequestParam("usuario") String usuario,
             @RequestParam("fecha") String fecha
     ) throws IOException {
+
+        if (!SubcategoriaLibreriaService.esCategoriaSegura(categoria)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Categoria invalida");
+        }
+        categoria = categoria.trim();
 
         for (MultipartFile archivo : archivos) {
 
@@ -90,6 +97,11 @@ public class LibreriaMassiveController {
             @RequestParam("usuario") String usuario,
             @RequestParam("fecha") String fecha
     ) throws IOException {
+
+        if (!SubcategoriaLibreriaService.esCategoriaSegura(categoria)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Categoria invalida");
+        }
+        categoria = categoria.trim();
 
         if (archivo.isEmpty()) {
             return;

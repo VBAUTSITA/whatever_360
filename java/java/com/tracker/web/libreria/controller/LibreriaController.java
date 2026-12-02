@@ -5,11 +5,13 @@ import org.apache.tomcat.util.http.fileupload.IOUtils;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.crossstore.ChangeSetPersister.NotFoundException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 //import org.apache.commons.io.IOUtils;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -36,6 +38,9 @@ public class LibreriaController {
 	@Autowired
 	private ArchivoComentarioRepository archivoComentarioRepository;
 
+	@Autowired
+	private SubcategoriaLibreriaService subcategoriaService;
+
 	/*@GetMapping("/listar")
 	public String listarArchivos(Model model) {
 		model.addAttribute("archivos", archivoRepository.findAll());		
@@ -45,84 +50,97 @@ public class LibreriaController {
 	
 	@GetMapping("/listar")
 	public String listarArchivos(Model model) {
-		model.addAttribute("archivos", archivadoRepository.findAll());		
+		model.addAttribute("archivos", archivadoRepository.findAll());
+		subcategoriaService.cargarEnModelo(model);		
 	    return "libreria/libreria_home_user";
 	
 	}
 	
 	@GetMapping("/listar-test")
 	public String listarArchivosTest(Model model) {
-		model.addAttribute("archivos", archivadoRepository.findAll());		
+		model.addAttribute("archivos", archivadoRepository.findAll());
+		subcategoriaService.cargarEnModelo(model);		
 	    return "libreria/current_libreria_home_user";
 	
 	}
 	
 	@GetMapping("/listar-admin")
 	public String listarArchivosAdmin(Model model) {
-		model.addAttribute("archivos", archivadoRepository.findAll());		
+		model.addAttribute("archivos", archivadoRepository.findAll());
+		subcategoriaService.cargarEnModelo(model);		
 	    return "libreria/libreria_home";
 	
 	}
 	
 	@GetMapping("/listar-categorias")
 	public String listarArchivosHomeCat(Model model) {
-		model.addAttribute("archivos", archivadoRepository.findAll());		
+		model.addAttribute("archivos", archivadoRepository.findAll());
+		subcategoriaService.cargarEnModelo(model);		
 	    return "libreria/categoria_libreria/libreria_home_cat";
 	
 	}
 	
 	@GetMapping("/listar-categorias-2")
 	public String listarArchivosHomeCat2(Model model) {
-		model.addAttribute("archivos", archivadoRepository.findAll());		
+		model.addAttribute("archivos", archivadoRepository.findAll());
+		subcategoriaService.cargarEnModelo(model);		
 	    return "libreria/categoria_libreria/current_libreria_home_cat";
 	
 	}
 	
 	@GetMapping("/listar-categoria-1")
 	public String listarArchivosCat1(Model model) {
-		model.addAttribute("archivos", archivadoRepository.findAll());		
+		model.addAttribute("archivos", archivadoRepository.findAll());
+		subcategoriaService.cargarEnModelo(model);		
 	    return "libreria/categoria_libreria/libreria_cat_1";
 	
 	}
 	@GetMapping("/listar-categoria-2")
 	public String listarArchivosCat2(Model model) {
-		model.addAttribute("archivos", archivadoRepository.findAll());		
+		model.addAttribute("archivos", archivadoRepository.findAll());
+		subcategoriaService.cargarEnModelo(model);		
 	    return "libreria/categoria_libreria/libreria_cat_2";
 	
 	}
 	@GetMapping("/listar-categoria-3")
 	public String listarArchivosCat3(Model model) {
-		model.addAttribute("archivos", archivadoRepository.findAll());		
+		model.addAttribute("archivos", archivadoRepository.findAll());
+		subcategoriaService.cargarEnModelo(model);		
 	    return "libreria/categoria_libreria/libreria_cat_3";
 	
 	}
 	@GetMapping("/listar-categoria-4")
 	public String listarArchivosCat4(Model model) {
-		model.addAttribute("archivos", archivadoRepository.findAll());		
+		model.addAttribute("archivos", archivadoRepository.findAll());
+		subcategoriaService.cargarEnModelo(model);		
 	    return "libreria/categoria_libreria/libreria_cat_4";
 	
 	}
 	@GetMapping("/listar-categoria-5")
 	public String listarArchivosCat5(Model model) {
-		model.addAttribute("archivos", archivadoRepository.findAll());		
+		model.addAttribute("archivos", archivadoRepository.findAll());
+		subcategoriaService.cargarEnModelo(model);		
 	    return "libreria/categoria_libreria/libreria_cat_5";
 	
 	}
 	@GetMapping("/listar-categoria-6")
 	public String listarArchivosCat6(Model model) {
-		model.addAttribute("archivos", archivadoRepository.findAll());		
+		model.addAttribute("archivos", archivadoRepository.findAll());
+		subcategoriaService.cargarEnModelo(model);		
 	    return "libreria/categoria_libreria/libreria_cat_6";
 	
 	}
 	@GetMapping("/listar-categoria-7")
 	public String listarArchivosCat7(Model model) {
-		model.addAttribute("archivos", archivadoRepository.findAll());		
+		model.addAttribute("archivos", archivadoRepository.findAll());
+		subcategoriaService.cargarEnModelo(model);		
 	    return "libreria/categoria_libreria/libreria_cat_7";
 	
 	}
 	@GetMapping("/listar-categoria-8")
 	public String listarArchivosCat8(Model model) {
-		model.addAttribute("archivos", archivadoRepository.findAll());		
+		model.addAttribute("archivos", archivadoRepository.findAll());
+		subcategoriaService.cargarEnModelo(model);		
 	    return "libreria/categoria_libreria/libreria_cat_8";
 	
 	}
@@ -151,8 +169,11 @@ public class LibreriaController {
 	        @RequestParam("fecha_carga") String fecha_carga,
 	        @RequestParam("categoria_libreria") String categoria_libreria
 	) throws IOException {
-		
-		
+
+	    if (!SubcategoriaLibreriaService.esCategoriaSegura(categoria_libreria)) {
+	        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Categoria invalida");
+	    }
+	    categoria_libreria = categoria_libreria.trim();
 
 	    String nombreArchivo =
 	            StringUtils.cleanPath(archivo.getOriginalFilename());
